@@ -1,0 +1,13 @@
+---
+import Feed from '../../components/Feed.astro'
+import { articles } from '../../lib/blog'
+export async function getStaticPaths() {
+  const posts = await articles()
+  return Array.from({ length: Math.ceil(posts.length / 6) - 1 }, (_, i) => ({
+    params: { number: String(i + 2) },
+    props: { posts, page: i + 2 },
+  }))
+}
+---
+
+<Feed {...Astro.props} />

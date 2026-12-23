@@ -1,0 +1,19 @@
+name: Request blog build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: {}
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger private workflow
+        env:
+          GH_TOKEN: ${{ secrets.DEPLOY_TRIGGER }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::DEPLOY_TRIGGER 尚未配置，未发送构建请求"
+            exit 0
+          fi
+          gh workflow run publish.yml --repo "$GITHUB_REPOSITORY_OWNER/blog-deploy" --ref main

@@ -1,0 +1,21 @@
+---
+import { type Post, date, link } from '../lib/blog'
+const { posts } = Astro.props as { posts: Post[] }
+const years = [...new Set(posts.map((p) => date(p.data.date).slice(0, 4)))]
+---
+
+{years.map((year) => (
+  <section class="year">
+    <h2>{year}</h2>
+    <div>
+      {posts
+        .filter((p) => date(p.data.date).startsWith(year))
+        .map((p) => (
+          <a href={link(p)}>
+            <time>{date(p.data.date).slice(5)}</time>
+            <strong>{p.data.title}</strong>
+          </a>
+        ))}
+    </div>
+  </section>
+))}

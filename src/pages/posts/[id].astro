@@ -1,0 +1,198 @@
+---
+import { render } from 'astro:content'
+import { ListTree, Link, ArrowLeft, ArrowRight, Minus, Plus, X } from '@lucide/astro'
+import Comments from '../../components/Comments.astro'
+import Shell from '../../layouts/Shell.astro'
+import { articles, groupLink, link, date, preview, minutes } from '../../lib/blog'
+import '../../styles/reader.css'
+export async function getStaticPaths() {
+  const posts = await articles()
+  return posts.map((post, i) => ({
+    params: { id: String(post.data.id) },
+    props: { post, older: posts[i + 1], newer: posts[i - 1] },
+  }))
+}
+const { post, older, newer } = Astro.props
+const p = post.data
+const { Content, headings } = await render(post)
+const toc = headings.filter((h) => h.depth <= 3)
+---
+
+<Shell title={p.title} description={preview(post)} post>
+  <div class="progress"></div>
+  <article class="wrap reading">
+    <header class="story-head">
+      <a href="/archives/" class="back">
+        ← 全部文章
+      </a>
+      <h1>{p.title}</h1>
+      <div class="meta">
+        <a class="category" href={groupLink('categories', p.category)}>
+          {p.category}
+        </a>
+        <span>
+          <time datetime={date(p.date)}>{date(p.date)}</time>
+        </span>
+        <span>{minutes(post)} 分钟阅读</span>
+      </div>
+    </header>
+    <aside>
+      <div class="reader-tools">
+        <button id="minus" aria-label="缩小字号">
+          <Minus size={15} />
+        </button>
+        <span>字号</span>
+        <button id="plus" aria-label="放大字号">
+          <Plus size={15} />
+        </button>
+        <button id="share" aria-label="复制链接" title="复制链接">
+          <Link size={16} />
+          <span>复制链接</span>
+        </button>
+      </div>
+      {toc.length > 0 && (
+        <details open class="toc">
+          <summary>
+            <ListTree size={19} />
+            文章目录
+          </summary>
+          {toc.map((h) => (
+            <a class={'depth-' + h.depth} href={'#' + h.slug}>
+              {h.text}
+            </a>
+          ))}
+        </details>
+      )}
+    </aside>
+    <div class="story-body">
+      <div class="prose">
+        <Content />
+      </div>
+      {p.updated && <small>最后更新于 {date(p.updated)}</small>}
+      <div class="chips">
+        {p.tags.map((tag) => (
+          <a href={groupLink('tags', tag)}># {tag}</a>
+        ))}
+      </div>
+      <Comments id={p.id} />
+      <div class="siblings">
+        {older && (
+          <a href={link(older)}>
+            <small>
+              <ArrowLeft size={14} /> 上一篇
+            </small>
+            {older.data.title}
+          </a>
+        )}
+        {newer && (
+          <a class="newer" href={link(newer)}>
+            <small>
+              下一篇 <ArrowRight size={14} />
+            </small>
+            {newer.data.title}
+          </a>
+        )}
+      </div>
+    </div>
+  </article>
+  <dialog id="zoom" aria-label="图片预览">
+    <button aria-label="关闭">
+      <X />
+    </button>
+    <img alt="" />
+  </dialog>
+</Shell>
+<script>
+  const prose = document.querySelector<HTMLElement>('.prose')!
+  const progress = document.querySelector<HTMLElement>('.progress')!
+  const anchors = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')]
+  const targets = anchors.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+  let previous = -1
+  function update() {
+    const total = Math.max(1, prose.getBoundingClientRect().bottom + scrollY - innerHeight)
+    progress.style.transform = 'scaleX(' + Math.min(1, scrollY / total) + ')'
+    const current = targets.reduce(
+      (last, h, i) => (h && h.getBoundingClientRect().top < 120 ? i : last),
+      0,
+    )
+    if (previous !== current) {
+      anchors[previous]?.classList.remove('active')
+      anchors[current]?.classList.add('active')
+      previous = current
+    }
+  }
+  update()
+  let frame = 0
+  addEventListener('scroll', () => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; update() })
+  }, { passive: true })
+  addEventListener('resize', update)
+  addEventListener('load', update)
+  if (matchMedia('(max-width:900px)').matches) document.querySelector('.toc')?.removeAttribute('open')
+
+  const contents = document.querySelector<HTMLDetailsElement>('.toc')
+  contents?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a') && matchMedia('(max-width:900px)').matches)
+      contents.open = false
+  })
+
+  let size = 17
+  function resize(n: number) {
+    size = Math.max(14, Math.min(24, n))
+    prose.style.fontSize = size + 'px'
+    try {
+      localStorage.fontSize = String(size)
+    } catch {}
+    update()
+  }
+  try {
+    resize(Number(localStorage.fontSize) || 17)
+  } catch {}
+  document.getElementById('minus')!.onclick = () => resize(size - 1)
+  document.getElementById('plus')!.onclick = () => resize(size + 1)
+
+  async function copy(button: HTMLElement, text: string) {
+    if (button.dataset.busy) return
+    button.dataset.busy = '1'
+    const label = button.innerHTML
+    try {
+      await navigator.clipboard.writeText(text)
+      button.textContent = '已复制'
+    } catch {
+      button.textContent = '复制失败'
+    }
+    setTimeout(() => {
+      button.innerHTML = label
+      delete button.dataset.busy
+    }, 1400)
+  }
+  const share = document.getElementById('share')!
+  share.onclick = () => copy(share, location.href)
+  prose.querySelectorAll('pre').forEach((pre) => {
+    const bar = document.createElement('div')
+    bar.className = 'codebar'
+    const code = pre.querySelector('code')
+    bar.textContent = pre.dataset.language || 'Code'
+    const btn = document.createElement('button')
+    btn.textContent = '复制代码'
+    btn.onclick = () => copy(btn, code?.innerText || pre.innerText)
+    bar.append(btn)
+    pre.before(bar)
+  })
+  const zoom = document.querySelector<HTMLDialogElement>('#zoom')!
+  const target = zoom.querySelector('img')!
+  prose.querySelectorAll('img').forEach((img) => {
+    if (img.closest('a')) return
+    const btn = document.createElement('button')
+    btn.className = 'enlarge'
+    btn.ariaLabel = '放大图片 ' + img.alt
+    img.before(btn)
+    btn.append(img)
+    btn.onclick = () => {
+      target.src = img.currentSrc
+      target.alt = img.alt
+      zoom.showModal()
+    }
+  })
+  zoom.onclick = () => zoom.close()
+</script>

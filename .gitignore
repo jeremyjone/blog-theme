@@ -1,0 +1,10 @@
+/posts/
+/dist/
+/.astro/
+/node_modules/
+/.env*
+!.env.example
+.DS_Store
+*.log
+/.local/
+/content-source/

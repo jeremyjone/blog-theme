@@ -1,0 +1,15 @@
+---
+import Shell from '../layouts/Shell.astro'
+import Timeline from '../components/Timeline.astro'
+import { articles } from '../lib/blog'
+const posts = await articles()
+---
+
+<Shell title="归档">
+  <div class="wrap library">
+    <h1 class="brush">
+      文章归档<small>{posts.length} 篇</small>
+    </h1>
+    <Timeline posts={posts} />
+  </div>
+</Shell>

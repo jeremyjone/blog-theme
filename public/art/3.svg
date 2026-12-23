@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<defs>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle r=".8" cx="2" cy="2" fill="#27362c" opacity=".38"/></pattern>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="300" height="200" fill="#b7cace"/>
+<circle cx="150" cy="100" r="84" fill="url(#dots)"/>
+<g fill="none" stroke="#233932" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M65 48v18m-8-9h16m162 71v14m-6-7h12" stroke-width="1.7"/>
+<path d="M40 132v12m-6-6h12m173-105v16m-8-8h16" stroke="#fff0ca" stroke-width="3"/>
+<g transform="translate(0 0)"><path d="M63 123l84-35 90 35v8l-84 36-90-35z" fill="#325047"/><path d="M63 123l84-35 90 35-84 36z" fill="#e97945"/><path d="M83 123l64-27 68 27-63 27zM103 115l67 27m-42-37 66 28m-89-1 66-27m-44 36 65-27" stroke-width="1.5"/></g><g transform="translate(0 -27)"><path d="M63 123l84-35 90 35v8l-84 36-90-35z" fill="#325047"/><path d="M63 123l84-35 90 35-84 36z" fill="#8aaf99"/><path d="M83 123l64-27 68 27-63 27zM103 115l67 27m-42-37 66 28m-89-1 66-27m-44 36 65-27" stroke-width="1.5"/></g><g transform="translate(0 -54)"><path d="M63 123l84-35 90 35v8l-84 36-90-35z" fill="#325047"/><path d="M63 123l84-35 90 35-84 36z" fill="#fff0cd"/><path d="M83 123l64-27 68 27-63 27zM103 115l67 27m-42-37 66 28m-89-1 66-27m-44 36 65-27" stroke-width="1.5"/></g>
+</g>
+<rect width="300" height="200" filter="url(#paper)" style="mix-blend-mode:multiply" opacity=".36"/>
+</svg>

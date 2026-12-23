@@ -1,0 +1,48 @@
+---
+import Shell from '../../layouts/Shell.astro'
+import Timeline from '../../components/Timeline.astro'
+import { articles, groups, sections, slug, groupLink, type Group, type Post } from '../../lib/blog'
+interface Props {
+  group: Group
+  name?: string
+  posts: Post[]
+}
+export async function getStaticPaths() {
+  const posts = await articles()
+  return (Object.keys(sections) as Group[]).flatMap((group) => [
+    { params: { group, name: undefined }, props: { group, posts } },
+    ...groups(posts, group).map(([name, items]) => ({
+      params: { group, name: slug(name) },
+      props: { group, name, posts: items },
+    })),
+  ])
+}
+const { group, name, posts } = Astro.props
+const terms = groups(posts, group)
+---
+
+<Shell title={name || sections[group]}>
+  <div class="wrap library">
+    {name && (
+      <a class="back" href={'/' + group + '/'}>
+        ← 全部{sections[group]}
+      </a>
+    )}
+    <h1 class:list={{ brush: !name }}>
+      {name || '文章' + sections[group]}
+      <small>{name ? posts.length + ' 篇' : terms.length + ' 个'}</small>
+    </h1>
+    {name ? (
+      <Timeline posts={posts} />
+    ) : (
+      <div class="terms">
+        {terms.map(([key, list]) => (
+          <a href={groupLink(group, key)}>
+            {group === 'tags' ? '# ' : ''}
+            {key} <em>{list.length}</em>
+          </a>
+        ))}
+      </div>
+    )}
+  </div>
+</Shell>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+<defs>
+<pattern id="dots" width="4" height="4" patternUnits="userSpaceOnUse"><circle r=".8" cx="2" cy="2" fill="#27362c" opacity=".38"/></pattern>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<rect width="300" height="200" fill="#f2be8e"/>
+<circle cx="150" cy="100" r="84" fill="url(#dots)"/>
+<g fill="none" stroke="#233932" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<path d="M65 48v18m-8-9h16m162 71v14m-6-7h12" stroke-width="1.7"/>
+<path d="M40 132v12m-6-6h12m173-105v16m-8-8h16" stroke="#fff0ca" stroke-width="3"/>
+<path d="M176 75 271 44v97l-95-31Z" fill="#fff5cf" opacity=".7" stroke="none"/>
+<path d="M128 124 94 185m47-61 30 61m-37-61v61" stroke-width="5"/>
+<rect x="117" y="122" width="35" height="14" rx="4" fill="#b6b394"/>
+<path d="M170 86h18l26-12v44l-26-12h-18Z" fill="#25413b"/>
+<path d="M194 85v21m15-27v33" stroke="#f0d19f"/>
+<rect x="81" y="77" width="98" height="48" rx="7" fill="#d6542c"/>
+<rect x="75" y="76" width="95" height="48" rx="7" fill="#f07337"/>
+<path d="M75 89H61v13h14" fill="#26443e"/>
+<path d="M85 93h27m-27 6h27m-27 6h27"/>
+<circle cx="146" cy="100" r="14" fill="#fce6af"/>
+<path d="M143 94v12l9-6Z" fill="#294237"/>
+<g transform="translate(102 54)"><circle r="28" cx="4" fill="#182f2c"/><circle r="28" fill="#47594c"/><circle r="23" stroke="#f9e6c0" stroke-width="1"/><circle r="3.5" fill="#f9e6c0"/><circle transform="rotate(0)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(60)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(120)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(180)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(240)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(300)" cy="-14" r="5.7" fill="#ffe6b4"/></g><g transform="translate(160 54)"><circle r="28" cx="4" fill="#182f2c"/><circle r="28" fill="#47594c"/><circle r="23" stroke="#f9e6c0" stroke-width="1"/><circle r="3.5" fill="#f9e6c0"/><circle transform="rotate(0)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(60)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(120)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(180)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(240)" cy="-14" r="5.7" fill="#ffe6b4"/><circle transform="rotate(300)" cy="-14" r="5.7" fill="#ffe6b4"/></g>
+</g>
+<rect width="300" height="200" filter="url(#paper)" style="mix-blend-mode:multiply" opacity=".36"/>
+</svg>

@@ -1,0 +1,6 @@
+---
+import Feed from '../components/Feed.astro'
+import { articles } from '../lib/blog'
+---
+
+<Feed posts={await articles()} page={1} />

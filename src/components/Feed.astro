@@ -1,0 +1,159 @@
+---
+function coverIndex(label: string) {
+  return Array.from(label).reduce((n,c) => (n * 31 + c.codePointAt(0)!) >>> 0, 0) % 6 + 1
+}
+import { LayoutGrid, List, ArrowLeft, ArrowRight, ChevronDown } from '@lucide/astro'
+import Shell from '../layouts/Shell.astro'
+import { type Post, groups, groupLink, link, date, minutes, preview } from '../lib/blog'
+
+interface Props {
+  posts: Post[]
+  page: number
+}
+const { posts, page } = Astro.props
+const pages = Math.ceil(posts.length / 6)
+const visible = posts.slice((page - 1) * 6, page * 6)
+const url = (n: number) => (n === 1 ? '/' : '/page/' + n + '/')
+const Heading = page === 1 ? 'h2' : 'h1'
+const categories = groups(posts, 'categories')
+---
+
+<Shell title={page === 1 ? undefined : '第 ' + page + ' 页'}>
+  {page === 1 && (
+    <div class="hero">
+      <div class="wrap">
+        <h1>
+          修身养性，知行合一
+          <span class="seal" aria-hidden="true">
+            <i class="monogram"></i>
+          </span>
+        </h1>
+        <p>码字，杂谈</p>
+      </div>
+    </div>
+  )}
+  <div class="wrap journal">
+    <div class="section-title">
+      <Heading>{page === 1 ? '最新文章' : '往期文章'}</Heading>
+      <div class="controls">
+        <details class="picker">
+          <summary>
+            全部分类 <ChevronDown size={15} />
+          </summary>
+          <div>
+            {categories.map(([name, list]) => (
+              <a class="row" href={groupLink('categories', name)}>
+                {name}
+                <em>{list.length}</em>
+              </a>
+            ))}
+            <a class="row" href="/categories/">
+              分类索引 <ArrowRight size={15} />
+            </a>
+          </div>
+        </details>
+        <div class="views">
+          <button data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="true">
+            <List size={20} />
+          </button>
+          <button data-view="grid" title="网格视图" aria-label="网格视图" aria-pressed="false">
+            <LayoutGrid size={17} />
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="feed">
+      {visible.map((post, i) => {
+        const p = post.data
+        const [year, month, day] = date(p.date).split('-')
+        return (
+          <article class="entry">
+            <time datetime={date(p.date)}>
+              <b>{day}</b>
+              <span>
+                {year}.{month}
+              </span>
+            </time>
+            <div class="copy">
+              <h3>
+                <a href={link(post)}>{p.title}</a>
+              </h3>
+              <p>{preview(post)}</p>
+              <div class="meta">
+                <a class="category" href={groupLink('categories', p.category)}>
+                  {p.category}
+                </a>
+                {p.tags.slice(0, 2).map((t) => (
+                  <a class="tag" href={groupLink('tags', t)}>
+                    #{t}
+                  </a>
+                ))}
+                <span>{minutes(post)} 分钟阅读</span>
+              </div>
+            </div>
+            <a class="art" href={link(post)} tabindex="-1" aria-hidden="true">
+              <div class="print">
+                <img
+                  alt=""
+                  width="210"
+                  height="140"
+                  loading={i > 1 ? 'lazy' : 'eager'}
+                  src={p.cover || '/art/' + coverIndex(p.tags[0] || p.category) + '.svg'}
+                />
+              </div>
+            </a>
+          </article>
+        )
+      })}
+      {!visible.length && <p class="empty">还没有公开文章。</p>}
+    </div>
+    {pages > 1 && (
+      <nav class="pager" aria-label="翻页">
+        {page > 1 && (
+          <a href={url(page - 1)} aria-label="上一页">
+            <ArrowLeft />
+          </a>
+        )}
+        {Array.from({ length: pages }, (_, i) => i + 1)
+          .filter((n) => n === 1 || n === pages || Math.abs(n - page) < 3)
+          .map((n) => (
+            <a aria-current={page === n ? 'page' : undefined} href={url(n)}>
+              {n}
+            </a>
+          ))}
+        {page < pages && (
+          <a href={url(page + 1)} aria-label="下一页">
+            <ArrowRight />
+          </a>
+        )}
+      </nav>
+    )}
+    <a class="all" href="/archives/">
+      全部 {posts.length} 篇文章 <ArrowRight size={16} />
+    </a>
+  </div>
+</Shell>
+<script>
+  const picker = document.querySelector<HTMLDetailsElement>('.picker')!
+  document.addEventListener('click', (e) => {
+    if (!picker.contains(e.target as Node)) picker.open = false
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && picker.open) {
+      picker.open = false
+      picker.querySelector('summary')?.focus()
+    }
+  })
+  const views = document.querySelectorAll<HTMLButtonElement>('[data-view]')
+  function change(mode: string) {
+    document.getElementById('feed')!.classList.toggle('grid', mode === 'grid')
+    views.forEach((v) => v.setAttribute('aria-pressed', String(v.dataset.view === mode)))
+    try {
+      localStorage.view = mode
+    } catch {}
+  }
+  views.forEach((v) => (v.onclick = () => change(v.dataset.view!)))
+  try {
+    change(localStorage.view === 'grid' ? 'grid' : 'list')
+  } catch {}
+</script>
