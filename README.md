@@ -34,3 +34,12 @@ Astro 静态博客。首页、文章、分类、标签、归档、分页、RSS �
 如需合并缩写，在 blog-contents 的 posts/tags.json 可选地填写 `{"JavaScript":["JS"],"C#":["cs","csharp"]}`。键为标准展示名，值为别名数组。别名冲突会中止构建。不要把相关但含义不同的技术设为别名。
 
 每次构建从公开文章生成 /tags.json，含标签名、地址、关联分类、文章 ID 和主标签文章 ID。无文章引用的标签自动从公开索引消失。构建不会改写源文章或手动别名表。更改别名后需重新构建。
+
+## 主题开发与发布
+
+- develop 用于日常开发，普通 push 不请求打包。在这个分支手动运行也会跳过通知。
+- main 作为发布分支，合并或直接推送会请求私有 blog-deploy 打包。
+- 推送任意标签代表明确发布该版本，例如 git tag -a v1.0.0 -m "首版" 后运行 git push origin v1.0.0。只给可信发布提交打标签。已有标签对应的 GitHub Release 无需重复打包。
+- 手动运行时进入 Actions → Request blog build → Run workflow，选 main。theme_tag 留空使用 main，填标签名会重新请求该版本。标签仅控制本次构建，常规内容更新继续读取 main。
+- 失败时可以在详情页重跑。若 main 已前进，重新发起 Run workflow，以便校验新 SHA。通知成功后去 blog-deploy 的 Package blog 查看产物和验收结果。当前不连接服务器。
+- 主题只需 DEPLOY_TRIGGER，使用仅授权 blog-deploy 的 Actions 读写令牌。无需分配内容库读取权限。
