@@ -1,27 +1,38 @@
 ---
 const { id } = Astro.props
 const { GISCUS_REPO:repo, GISCUS_REPO_ID:repoId, GISCUS_CATEGORY:category, GISCUS_CATEGORY_ID:categoryId } = process.env
-const enabled=repo && repoId && category && categoryId
+const enabled = repo && repoId && category && categoryId
 ---
-{enabled && <section id="comments">
-  <button id="discussion" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId} data-term={'jeremyjone-post-'+id}>查看评论 · 用 GitHub 参与讨论</button>
+{enabled && <section id="comments" aria-label="评论">
+  <div class="giscus" data-repo={repo} data-repo-id={repoId} data-category={category}
+    data-category-id={categoryId} data-term={'jeremyjone-post-'+id}></div>
+  <p role="status" hidden>评论加载失败，<button type="button">重新加载</button></p>
 </section>}
 <script>
-const button=document.querySelector<HTMLButtonElement>('#discussion')
-button?.addEventListener('click',()=>{
-  const script=document.createElement('script')
-  script.src='https://giscus.app/client.js'
-  script.crossOrigin='anonymous'
-  Object.assign(script.dataset,button.dataset,{mapping:'specific',strict:'1',lang:'zh-CN',theme:'preferred_color_scheme',reactionsEnabled:'1'})
-  button.disabled=true
-  button.textContent='正在加载讨论…'
-  script.onerror=()=>{script.remove();button.disabled=false;button.textContent='加载失败，点击重试'}
-  script.onload=()=>button.remove()
-  button.after(script)
-})
+  const mount = document.querySelector<HTMLElement>('#comments .giscus')
+  const error = document.querySelector<HTMLElement>('#comments [role="status"]')
+  if (mount && error) {
+    const load = () => {
+      error.hidden = true
+      const script = document.createElement('script')
+      script.src = 'https://giscus.app/client.js'
+      script.async = true
+      script.crossOrigin = 'anonymous'
+      Object.assign(script.dataset, mount.dataset, {
+        mapping: 'specific', strict: '1', lang: 'zh-CN',
+        theme: 'preferred_color_scheme', reactionsEnabled: '1', loading: 'lazy'
+      })
+      script.onerror = () => {
+        script.remove()
+        error.hidden = false
+      }
+      mount.after(script)
+    }
+    error.querySelector('button')?.addEventListener('click', load)
+    load()
+  }
 </script>
 <style>
-section{margin:3rem 0;overflow-wrap:anywhere}
-button{cursor:pointer;font-weight:600}
-button{margin-top:1rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:.5rem}
+  section { margin: 3rem 0; overflow-wrap: anywhere; }
+  button { cursor: pointer; font: inherit; color: inherit; text-decoration: underline; }
 </style>
