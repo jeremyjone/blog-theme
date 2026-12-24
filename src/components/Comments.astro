@@ -1,26 +1,10 @@
 ---
-import { readFileSync, existsSync } from 'node:fs'
-import { resolve } from 'node:path'
 const { id } = Astro.props
-const file = resolve(process.env.BLOG_POSTS || './posts', '../comments', id + '.json')
-type Row = { id:number, parent:number, author:string, date:string, text:string }
-const rows:Row[] = existsSync(file) ? JSON.parse(readFileSync(file,'utf8')) : []
-const list = (parent:number):Row[] => rows.filter(r=>r.parent===parent).flatMap(r=>[r,...list(r.id)])
-const ordered=list(0)
-if (ordered.length!==rows.length) throw Error('留言父级缺失 '+id)
 const { GISCUS_REPO:repo, GISCUS_REPO_ID:repoId, GISCUS_CATEGORY:category, GISCUS_CATEGORY_ID:categoryId } = process.env
 const enabled=repo && repoId && category && categoryId
 ---
-{(enabled || rows.length>0) && <section id="comments">
-  {rows.length>0 && <details open>
-    <summary>历史留言 · {rows.length}</summary>
-    {ordered.map(row=><div class:list={['comment',{reply:row.parent}]} id={'comment-'+row.id}>
-      <strong>{row.author || '访客'}</strong> <small>{row.date.slice(0,10)}</small>
-      {row.parent>0 && <a href={'#comment-'+row.parent}>回复 {rows.find(r=>r.id===row.parent)?.author}</a>}
-      <p>{row.text}</p>
-    </div>)}
-  </details>}
-  {enabled && <button id="discussion" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId} data-term={'jeremyjone-post-'+id}>查看新留言 · 用 GitHub 参与讨论</button>}
+{enabled && <section id="comments">
+  <button id="discussion" data-repo={repo} data-repo-id={repoId} data-category={category} data-category-id={categoryId} data-term={'jeremyjone-post-'+id}>查看评论 · 用 GitHub 参与讨论</button>
 </section>}
 <script>
 const button=document.querySelector<HTMLButtonElement>('#discussion')
@@ -38,10 +22,6 @@ button?.addEventListener('click',()=>{
 </script>
 <style>
 section{margin:3rem 0;overflow-wrap:anywhere}
-summary,button{cursor:pointer;font-weight:600}
-.comment{border-top:1px solid var(--line);padding:1rem 0;margin-top:.7rem;scroll-margin-top:5rem}
-.reply{margin-left:8%}
-small,a{font-size:.8rem;margin-left:.6rem}
-p{white-space:pre-wrap;line-height:1.8;margin:.5rem 0}
+button{cursor:pointer;font-weight:600}
 button{margin-top:1rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:.5rem}
 </style>

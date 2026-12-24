@@ -15,7 +15,7 @@ Astro 静态博客。首页、文章、分类、标签、归档、分页、RSS �
 
 主题仓库只存代码。本地样例放在忽略的 posts/，正式内容在同级独立私库 blog-contents。PowerShell 联调时先设置 `$env:BLOG_POSTS='../blog-contents/posts'`，然后执行 npm run check、npm run build、npm run verify。部署使用 Node 24，推送任一源仓库的 main 都向同一账号的 blog-deploy 发送工作流请求。配置见该库 README。
 
-文章路径为 posts/YYYY/ID.md。必填 id、title、date（带 +08:00 的完整时间）、category（码字、折腾、杂谈）、tags 数组、draft 布尔值。同步更新 next-id.txt。历史留言来自同级 comments/ID.json。封面优先使用 cover，缺省按主标签选择本地插画，无标签时按分类选择。
+文章路径为 posts/YYYY/ID.md。必填 id、title、date（带 +08:00 的完整时间）、category（码字、折腾、杂谈）、tags 数组、draft 布尔值。同步更新 next-id.txt。评论统一由 Giscus 按 jeremyjone-post-文章ID 加载，主题不读取评论归档。封面优先使用 cover，缺省按主标签选择本地插画，无标签时按分类选择。
 
 ## 样式入口
 
