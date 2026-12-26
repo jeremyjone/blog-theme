@@ -3,7 +3,7 @@ interface Props { id: number; title: string }
 const { id, title } = Astro.props
 ---
 <section id="comments" aria-label="文章评论">
-  <h2>评论</h2>
+  <h2 id={'jeremyjone-post-' + id}>评论</h2>
   <div id="artalk" data-key={'/posts/' + id + '/'} data-title={title}></div>
   <p role="status" hidden>评论加载失败，<button type="button">重新加载</button></p>
 </section>
