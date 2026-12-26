@@ -1,38 +1,58 @@
 ---
-const { id } = Astro.props
-const { GISCUS_REPO:repo, GISCUS_REPO_ID:repoId, GISCUS_CATEGORY:category, GISCUS_CATEGORY_ID:categoryId } = process.env
-const enabled = repo && repoId && category && categoryId
+interface Props { id: number; title: string }
+const { id, title } = Astro.props
 ---
-{enabled && <section id="comments" aria-label="评论">
-  <div class="giscus" data-repo={repo} data-repo-id={repoId} data-category={category}
-    data-category-id={categoryId} data-term={'jeremyjone-post-'+id}></div>
+<section id="comments" aria-label="文章评论">
+  <h2>评论</h2>
+  <div id="artalk" data-key={'/posts/' + id + '/'} data-title={title}></div>
   <p role="status" hidden>评论加载失败，<button type="button">重新加载</button></p>
-</section>}
+</section>
 <script>
-  const mount = document.querySelector<HTMLElement>('#comments .giscus')
+  import 'artalk/Artalk.css'
+  const mount = document.querySelector<HTMLElement>('#artalk')
   const error = document.querySelector<HTMLElement>('#comments [role="status"]')
   if (mount && error) {
-    const load = () => {
+    const load = async () => {
       error.hidden = true
-      const script = document.createElement('script')
-      script.src = 'https://giscus.app/client.js'
-      script.async = true
-      script.crossOrigin = 'anonymous'
-      Object.assign(script.dataset, mount.dataset, {
-        mapping: 'specific', strict: '1', lang: 'zh-CN',
-        theme: 'preferred_color_scheme', reactionsEnabled: '1', loading: 'lazy'
-      })
-      script.onerror = () => {
-        script.remove()
+      try {
+        const { default: Artalk } = await import('artalk')
+        const root = document.documentElement
+        const dark = () => root.dataset.theme === 'dark'
+        const comments = Artalk.init({
+          el: mount,
+          server: 'https://blog-comments.jeremyjone.com',
+          site: 'Jeremy Blog',
+          pageKey: mount.dataset.key!,
+          pageTitle: mount.dataset.title!,
+          darkMode: dark(),
+        })
+        new MutationObserver(() => comments.setDarkMode(dark())).observe(root, {
+          attributes: true, attributeFilter: ['data-theme'],
+        })
+      } catch {
         error.hidden = false
       }
-      mount.after(script)
     }
     error.querySelector('button')?.addEventListener('click', load)
-    load()
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      observer.disconnect()
+      void load()
+    }, { rootMargin: '600px' })
+    observer.observe(mount)
   }
 </script>
 <style>
-  section { margin: 3rem 0; overflow-wrap: anywhere; }
+  section { margin: 3rem 0; border-top: 1px solid var(--line); padding-top: 2rem; min-width: 0; }
+  h2 { margin: 0 0 1.5rem; font: 600 1.45rem var(--serif); }
   button { cursor: pointer; font: inherit; color: inherit; text-decoration: underline; }
+  #artalk { min-height: 12rem; font-family: var(--font); overflow-wrap: anywhere; }
+  #artalk:global(.artalk) {
+    --at-color-main: var(--green);
+    --at-color-font: var(--ink);
+    --at-color-sub: var(--muted);
+    --at-color-border: var(--line);
+    --at-color-bg: var(--paper);
+    --at-color-bg-grey: var(--tint);
+  }
 </style>

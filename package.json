@@ -17,6 +17,7 @@
     "@fontsource-variable/newsreader": "^5.3.1",
     "@fontsource/ibm-plex-mono": "^5.3.2",
     "@lucide/astro": "^1.95.0",
+    "artalk": "2.11.0",
     "astro": "^7.5.3",
     "vue": "^3.5.48"
   },

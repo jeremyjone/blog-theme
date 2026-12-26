@@ -74,7 +74,7 @@ const toc = headings.filter((h) => h.depth <= 3)
           <a href={groupLink('tags', tag)}># {tag}</a>
         ))}
       </div>
-      <Comments id={p.id} />
+      <Comments id={p.id} title={p.title} />
       <div class="siblings">
         {older && (
           <a href={link(older)}>

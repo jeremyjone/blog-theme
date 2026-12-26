@@ -7,7 +7,10 @@ const posts = JSON.parse(read('search.json'))
 assert.equal(new Set(posts.map((p) => p.url)).size, posts.length)
 for (const post of posts) {
   assert.match(post.url, /^\/posts\/[1-9][0-9]*\/$/)
-  assert.ok(read(post.url + 'index.html').includes('class="prose"'))
+  const html = read(post.url + 'index.html')
+  assert.ok(html.includes('class="prose"'))
+  assert.ok(html.includes(`id="artalk" data-key="${post.url}"`), post.url)
+  assert.ok(!html.includes('class="giscus"'), post.url)
 }
 for (const path of [
   'index.html',
